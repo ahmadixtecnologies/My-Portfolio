@@ -1,0 +1,114 @@
+/* ============================================================
+   WeatherNow — responsive.css
+   Breakpoints: 1024px / 860px / 640px / 420px
+   ============================================================ */
+
+/* ---------- ≤ 1024px : tablets ---------- */
+@media (max-width: 1024px) {
+  .metrics { grid-template-columns: repeat(3, 1fr); }
+
+  .day-row {
+    grid-template-columns: 106px 30px minmax(0, 1fr) 70px minmax(120px, 1.5fr) 120px;
+    gap: 10px;
+  }
+}
+
+/* ---------- ≤ 860px : small tablets / large phones ---------- */
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hero-temp-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-temp-value { font-size: clamp(3.2rem, 10vw, 4.4rem); }
+
+  .topbar { flex-wrap: wrap; row-gap: 10px; }
+  .search { order: 3; flex-basis: 100%; max-width: none; }
+  .brand { margin-right: auto; }
+
+  .chart-box { height: 220px; }
+}
+
+/* ---------- ≤ 640px : phones ---------- */
+@media (max-width: 640px) {
+  .app { padding: 12px 12px 0; }
+
+  .topbar { top: 8px; padding: 9px 12px; gap: 10px; }
+  .brand-text { font-size: 1.12rem; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-mark svg { width: 21px; height: 21px; }
+
+  .top-actions { gap: 8px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .unit-btn { padding: 5px 10px; font-size: 0.8rem; }
+
+  .metrics { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .metric-card { padding: 13px; }
+  .metric-value { font-size: 1.3rem; }
+
+  .hero { padding: 20px 18px; }
+  .hero-icon { width: 72px; height: 72px; border-radius: 18px; }
+  .hero-icon svg.wi-main { width: 38px; height: 38px; }
+
+  .panel { padding: 16px 14px; }
+  .chart-box { height: 200px; }
+
+  #map { height: 320px; }
+  .map-time { min-width: 0; }
+  .map-controls { width: 100%; justify-content: space-between; }
+
+  .footer { font-size: 0.74rem; }
+}
+
+/* ---------- ≤ 640px : daily row compact ---------- */
+@media (max-width: 640px) {
+  .day-row {
+    grid-template-columns: 74px 30px 70px minmax(110px, 1fr);
+    grid-template-areas:
+      "name  icon pop    range"
+      "sun   sun  cond   cond";
+    gap: 4px 10px;
+    padding: 12px 12px;
+    row-gap: 6px;
+  }
+  .day-name   { grid-area: name; }
+  .day-row > svg { grid-area: icon; }
+  .day-pop    { grid-area: pop; justify-content: flex-end; }
+  .day-range  { grid-area: range; }
+  .day-cond   { grid-area: cond; font-size: 0.78rem; }
+  .day-sun    { grid-area: sun; justify-content: flex-start; gap: 8px; }
+}
+
+/* ---------- ≤ 420px : small phones ---------- */
+@media (max-width: 420px) {
+  .brand-text { display: none; }
+
+  .metrics { grid-template-columns: 1fr 1fr; }
+
+  .hero-chips { gap: 6px; }
+  .hero-chip { padding: 6px 10px; font-size: 0.76rem; }
+
+  .hour-card { width: 68px; }
+
+  .day-sun { flex-wrap: wrap; }
+}
+
+/* ---------- Touch targets (mobile) ---------- */
+@media (hover: none) and (pointer: coarse) {
+  .icon-btn, .unit-btn, .map-layer-btn { min-height: 40px; }
+  .fav-chip { padding-block: 8px; }
+}
+
+/* ---------- Very wide screens ---------- */
+@media (min-width: 1440px) {
+  :root { --content-max: 1280px; }
+}

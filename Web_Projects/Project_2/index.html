@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WeatherNow — Live weather conditions, 24-hour and 7-day forecasts, air quality and an interactive precipitation radar for any city in the world." />
+  <meta name="theme-color" content="#0d1e45" />
+  <title>WeatherNow — Live Weather</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6c445' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E" />
+
+  <!-- Performance: preconnect to data APIs and CDN -->
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://api.bigdatacloud.net" crossorigin />
+  <link rel="preconnect" href="https://api.rainviewer.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="dns-prefetch" href="https://tilecache.rainviewer.com" />
+
+  <!-- Fonts (self-hosted via CDN, graceful system fallback) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.1.0/index.css" />
+
+  <!-- Leaflet (live map) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="theme-light">
+
+  <!-- ============ Dynamic weather background layers ============ -->
+  <div class="bg-layer" id="bg-back" aria-hidden="true"></div>
+  <div class="bg-layer" id="bg-front" aria-hidden="true"></div>
+  <div class="bg-glow" id="bg-glow" aria-hidden="true"></div>
+  <div class="bg-clouds" id="bg-clouds" aria-hidden="true">
+    <span class="cloud-blob blob-1"></span>
+    <span class="cloud-blob blob-2"></span>
+    <span class="cloud-blob blob-3"></span>
+    <span class="cloud-blob blob-4"></span>
+  </div>
+  <div class="lightning" id="lightning" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============ Application ============ -->
+  <div class="app" id="app">
+
+    <!-- Top bar: brand / search / actions -->
+    <header class="topbar glass" aria-label="WeatherNow toolbar">
+      <a class="brand" href="/" id="brand" aria-label="WeatherNow home">
+        <span class="brand-mark"><i data-lucide="cloud-sun"></i></span>
+        <span class="brand-text">Weather<em>Now</em></span>
+      </a>
+
+      <div class="search" id="search" role="search">
+        <i data-lucide="search" class="search-glass-icon" aria-hidden="true"></i>
+        <input id="search-input" type="text" placeholder="Search city, country or postal code…" autocomplete="off"
+               spellcheck="false" aria-label="Search for a city" role="combobox" aria-expanded="false"
+               aria-controls="search-dropdown" aria-autocomplete="list" />
+        <button id="search-clear" class="search-clear" aria-label="Clear search" title="Clear" hidden>
+          <i data-lucide="x"></i>
+        </button>
+        <div class="search-dropdown" id="search-dropdown" role="listbox" aria-label="City suggestions" hidden></div>
+      </div>
+
+      <div class="top-actions">
+        <button id="geolocate-btn" class="icon-btn" title="Use my location" aria-label="Detect my location">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button id="unit-c" class="unit-btn active" aria-pressed="true">°C</button>
+          <button id="unit-f" class="unit-btn" aria-pressed="false">°F</button>
+        </div>
+        <button id="theme-btn" class="icon-btn" title="Toggle dark / light mode" aria-label="Toggle dark or light mode">
+          <i data-lucide="moon" id="theme-icon"></i>
+        </button>
+        <button id="refresh-btn" class="icon-btn" title="Refresh weather" aria-label="Refresh weather">
+          <i data-lucide="refresh-cw" id="refresh-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Favorite cities -->
+    <section id="favorites-bar" class="favorites-bar" aria-label="Favorite cities" hidden>
+      <span class="favorites-label"><i data-lucide="star"></i>Favorites</span>
+      <div class="favorites-chips" id="favorites-chips"></div>
+    </section>
+
+    <main class="layout" id="main">
+
+      <!-- ===== Current weather hero ===== -->
+      <section class="glass hero" id="hero" aria-label="Current weather">
+        <div class="hero-info">
+          <div class="hero-location">
+            <i data-lucide="map-pin" aria-hidden="true"></i>
+            <h1 id="place-name">Loading…</h1>
+            <button id="favorite-btn" class="icon-btn favorite-btn" title="Add to favorites"
+                    aria-label="Add current city to favorites">
+              <i data-lucide="star" id="favorite-icon"></i>
+            </button>
+          </div>
+          <p class="hero-region" id="place-region">&nbsp;</p>
+          <p class="hero-datetime">
+            <span id="local-date">—</span><span class="dot-sep">·</span><span id="local-time">—</span>
+          </p>
+
+          <div class="hero-condition">
+            <div class="hero-icon" id="hero-icon" role="img" aria-label="Current condition icon">
+              <i data-lucide="sun" class="wi-main"></i>
+            </div>
+            <div class="hero-cond-text">
+              <p class="hero-cond-label" id="condition-label">—</p>
+              <p class="hero-feels">Feels like <strong id="feels-like">—</strong></p>
+            </div>
+          </div>
+
+          <div class="hero-chips" id="hero-chips">
+            <span class="hero-chip"><i data-lucide="sunrise"></i><span>Sunrise <strong id="chip-sunrise">—</strong></span></span>
+            <span class="hero-chip"><i data-lucide="sunset"></i><span>Sunset <strong id="chip-sunset">—</strong></span></span>
+            <span class="hero-chip"><i data-lucide="wind"></i><span>Wind <strong id="chip-wind">—</strong></span></span>
+            <span class="hero-chip"><i data-lucide="umbrella"></i><span>Rain <strong id="chip-rain">—</strong></span></span>
+          </div>
+        </div>
+
+        <div class="hero-temp-block">
+          <div class="hero-temp-value">
+            <span id="temp-now">—</span><span class="hero-temp-unit" id="temp-unit">°</span>
+          </div>
+          <div class="hero-hilo">
+            <span class="hi"><i data-lucide="arrow-up"></i><span id="temp-max">—</span></span>
+            <span class="lo"><i data-lucide="arrow-down"></i><span id="temp-min">—</span></span>
+          </div>
+          <p class="hero-updated">Updated <span id="updated-time">—</span></p>
+        </div>
+      </section>
+
+      <!-- ===== Weather dashboard metrics ===== -->
+      <section class="metrics" id="metrics" aria-label="Detailed weather metrics">
+
+        <article class="glass metric-card" id="m-feels">
+          <div class="metric-head"><i data-lucide="thermometer"></i><span>Feels Like</span></div>
+          <p class="metric-value" id="v-feels">—</p>
+          <p class="metric-sub" id="s-feels">Human perception</p>
+        </article>
+
+        <article class="glass metric-card" id="m-humidity">
+          <div class="metric-head"><i data-lucide="droplets"></i><span>Humidity</span></div>
+          <p class="metric-value" id="v-humidity">—</p>
+          <p class="metric-sub" id="s-humidity">Dew point comfort</p>
+          <div class="metric-bar"><div class="metric-bar-fill" id="b-humidity"></div></div>
+        </article>
+
+        <article class="glass metric-card" id="m-wind">
+          <div class="metric-head"><i data-lucide="wind"></i><span>Wind</span></div>
+          <p class="metric-value wind-value">
+            <i data-lucide="navigation" class="wind-arrow" id="wind-arrow"></i>
+            <span id="v-wind">—</span>
+          </p>
+          <p class="metric-sub" id="s-wind">—</p>
+        </article>
+
+        <article class="glass metric-card" id="m-pressure">
+          <div class="metric-head"><i data-lucide="gauge"></i><span>Pressure</span></div>
+          <p class="metric-value" id="v-pressure">—</p>
+          <p class="metric-sub">Mean sea level</p>
+        </article>
+
+        <article class="glass metric-card" id="m-visibility">
+          <div class="metric-head"><i data-lucide="eye"></i><span>Visibility</span></div>
+          <p class="metric-value" id="v-visibility">—</p>
+          <p class="metric-sub" id="s-visibility">—</p>
+        </article>
+
+        <article class="glass metric-card" id="m-uv">
+          <div class="metric-head"><i data-lucide="sun"></i><span>UV Index</span></div>
+          <p class="metric-value" id="v-uv">—</p>
+          <p class="metric-sub" id="s-uv">—</p>
+          <div class="uv-scale" aria-hidden="true">
+            <div class="uv-marker" id="uv-marker"></div>
+          </div>
+        </article>
+
+        <article class="glass metric-card" id="m-cloud">
+          <div class="metric-head"><i data-lucide="cloud"></i><span>Cloud Cover</span></div>
+          <p class="metric-value" id="v-cloud">—</p>
+          <p class="metric-sub" id="s-cloud">—</p>
+          <div class="metric-bar"><div class="metric-bar-fill" id="b-cloud"></div></div>
+        </article>
+
+        <article class="glass metric-card" id="m-pop">
+          <div class="metric-head"><i data-lucide="umbrella"></i><span>Chance of Rain</span></div>
+          <p class="metric-value" id="v-pop">—</p>
+          <p class="metric-sub" id="s-pop">—</p>
+          <div class="metric-bar"><div class="metric-bar-fill rain-fill" id="b-pop"></div></div>
+        </article>
+
+        <article class="glass metric-card" id="m-precip">
+          <div class="metric-head"><i data-lucide="cloud-rain"></i><span>Precipitation</span></div>
+          <p class="metric-value" id="v-precip">—</p>
+          <p class="metric-sub">Forecast total today</p>
+        </article>
+
+        <article class="glass metric-card" id="m-aqi">
+          <div class="metric-head"><i data-lucide="leaf"></i><span>Air Quality</span></div>
+          <p class="metric-value" id="v-aqi">—</p>
+          <p class="metric-sub" id="s-aqi">—</p>
+          <div class="metric-bar aqi-bar"><div class="metric-bar-fill" id="b-aqi"></div></div>
+        </article>
+      </section>
+
+      <!-- ===== Hourly forecast ===== -->
+      <section class="glass panel" id="hourly-panel" aria-label="Hourly forecast">
+        <div class="panel-head">
+          <h2><i data-lucide="clock"></i>Hourly Forecast<span class="panel-sub">Next 24 hours</span></h2>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-temp"></span>Temperature</span>
+            <span class="legend-item"><span class="legend-swatch swatch-pop"></span>Rain chance</span>
+          </div>
+        </div>
+        <div class="hourly-scroll" id="hourly-scroll" role="list" aria-label="Hour by hour forecast"></div>
+        <div class="chart-box"><canvas id="hourly-chart" role="img" aria-label="Temperature and rain probability chart for the next 24 hours"></canvas></div>
+      </section>
+
+      <!-- ===== 7-day forecast ===== -->
+      <section class="glass panel" id="daily-panel" aria-label="Seven day forecast">
+        <div class="panel-head">
+          <h2><i data-lucide="calendar-days"></i>7-Day Forecast</h2>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-max"></span>High</span>
+            <span class="legend-item"><span class="legend-swatch swatch-min"></span>Low</span>
+          </div>
+        </div>
+        <div class="daily-list" id="daily-list" role="list" aria-label="Day by day forecast"></div>
+        <div class="chart-box"><canvas id="daily-chart" role="img" aria-label="Daily high and low temperature chart"></canvas></div>
+      </section>
+
+      <!-- ===== Live weather map ===== -->
+      <section class="glass panel" id="map-panel" aria-label="Live weather map">
+        <div class="panel-head map-head">
+          <h2><i data-lucide="map"></i>Live Weather Map</h2>
+          <div class="map-controls">
+            <div class="map-layers" role="group" aria-label="Map layer">
+              <button class="map-layer-btn active" data-layer="radar" aria-pressed="true">Radar</button>
+              <button class="map-layer-btn" data-layer="satellite" aria-pressed="false">Satellite</button>
+            </div>
+            <button id="map-play" class="icon-btn sm" title="Play / pause animation" aria-label="Play or pause map animation">
+              <i data-lucide="pause" id="map-play-icon"></i>
+            </button>
+            <span class="map-time" id="map-time">—</span>
+          </div>
+        </div>
+        <div class="map-wrap" id="map-wrap">
+          <div id="map" aria-label="Interactive precipitation radar map"></div>
+          <div class="map-loading" id="map-loading"><span class="loader-spin"></span></div>
+        </div>
+        <p class="map-note">Live precipitation radar &amp; infrared satellite imagery — RainViewer</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <strong>WeatherNow</strong> — live data from
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> &amp;
+        <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>
+        · map tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay" hidden>
+    <div class="loader-card">
+      <span class="loader-spin big"></span>
+      <p>Loading weather…</p>
+    </div>
+  </div>
+
+  <!-- Libraries -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
+
+  <!-- Application modules (order matters) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/weather-codes.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/background.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
