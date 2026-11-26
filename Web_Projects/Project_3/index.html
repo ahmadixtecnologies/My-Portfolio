@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore a traditional numerology and zodiac profile using your name and date of birth with Ahmad Borj.">
+  <meta property="og:title" content="Ahmad Borj – Lucky Number, Burj & Traditional Profile">
+  <meta property="og:description" content="A premium entertainment-oriented traditional numerology and zodiac experience.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#090a0f">
+  <title>Ahmad Borj – Lucky Number, Burj & Traditional Profile</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E♈%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="logo" href="#home" aria-label="Ahmad Borj home"><span>♈</span> Ahmad <b>Borj</b> <em>🔮</em></a>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="#home" data-i18n="navHome">Home</a><a href="#calculate" data-i18n="navCalculate">Calculate</a><a href="#about" data-i18n="navAbout">About</a><a href="#how-it-works" data-i18n="navHow">How It Works</a>
+      </nav>
+      <div class="nav-actions"><button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">☼</button><button class="lang-btn active" data-lang="en" type="button">English</button><span class="lang-sep">|</span><button class="lang-btn" data-lang="ur" type="button">اردو</button><button class="menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal"><p class="eyebrow" data-i18n="eyebrow">TRADITIONAL • PERSONAL • YOURS</p><h1 data-i18n="heroTitle">Discover Your <span>Lucky Profile</span></h1><p class="hero-text" data-i18n="heroText">Enter your name and date of birth to explore your traditional numerology and zodiac profile.</p><div class="hero-actions"><a class="btn btn-primary" href="#calculate" data-i18n="heroCta">Calculate My Profile <span>→</span></a><a class="btn btn-ghost" href="#how-it-works" data-i18n="howCta">How It Works</a></div><p class="micro-note">✦ <span data-i18n="heroNote">Entertainment and cultural interpretation only.</span></p></div>
+        <div class="cosmos reveal" aria-label="Decorative celestial illustration"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="moon">☾</div><div class="zodiac z1">♈</div><div class="zodiac z2">♌</div><div class="zodiac z3">♏</div><div class="zodiac z4">♓</div><div class="planet">✦</div></div>
+      </div>
+    </section>
+
+    <section class="calculator section" id="calculate"><div class="container narrow"><div class="section-heading"><p class="eyebrow">THE BEGINNING</p><h2 data-i18n="calcTitle">Create Your Lucky Profile</h2><p data-i18n="calcIntro">Two details. One thoughtfully crafted traditional interpretation.</p></div><form class="glass-panel calc-form" id="profile-form" novalidate><div class="form-grid"><label><span data-i18n="nameLabel">Full Name</span><input id="name" name="name" type="text" autocomplete="name" placeholder="Enter your name" data-i18n-placeholder="namePlaceholder" maxlength="80"></label><label><span data-i18n="dobLabel">Date of Birth</span><input id="birthDate" name="birthDate" type="date" autocomplete="bday"></label></div><p class="form-message" id="form-message" role="alert"></p><button class="btn btn-primary full" id="reveal-btn" type="submit"><span class="btn-label" data-i18n="reveal">✨ Reveal My Profile</span><span class="spinner" aria-hidden="true"></span></button><p class="privacy-note">🔒 <span data-i18n="privacyNote">Your details stay in this browser. Nothing is uploaded.</span></p></form></div></section>
+
+    <section class="results section" id="results" aria-live="polite" hidden><div class="container"><div class="results-header"><div><p class="eyebrow">YOUR PERSONAL READING</p><h2 data-i18n="resultTitle">Your Ahmad Borj Profile</h2><p class="result-for"><span data-i18n="preparedFor">A traditional profile prepared for</span> <strong id="profile-name"></strong></p></div><div class="result-actions"><button class="btn btn-small btn-ghost" id="save-btn" type="button">♡ <span data-i18n="save">Save Profile</span></button><button class="btn btn-small btn-ghost" id="share-btn" type="button">↗ <span data-i18n="share">Share Result</span></button><button class="btn btn-small btn-primary" id="print-btn" type="button">🖨 <span data-i18n="print">Print / Save PDF</span></button></div></div><div class="result-grid" id="result-grid"></div><div class="interpretation glass-panel"><div class="interpretation-icon">✧</div><div><p class="eyebrow" data-i18n="interpretationLabel">TRADITIONAL INTERPRETATION</p><h3 data-i18n="personalityHeading">A glimpse into your number</h3><p id="personality"></p></div></div><div class="result-footer"><p data-i18n="resultDisclaimer">These are traditional numerology and astrology-style interpretations for entertainment—not scientific predictions.</p><button class="btn btn-ghost" id="again-btn" type="button" data-i18n="again">Calculate Again ↗</button></div></div></section>
+
+    <section class="recent section" id="recent" hidden><div class="container"><div class="section-heading left"><p class="eyebrow">YOUR BROWSER VAULT</p><h2 data-i18n="recentTitle">Recent Profiles</h2></div><div id="recent-list" class="recent-list"></div></div></section>
+
+    <section class="about section" id="about"><div class="container about-grid"><div><p class="eyebrow">THE AHМAD BORJ WAY</p><h2 data-i18n="aboutTitle">A little ritual of reflection.</h2></div><div><p data-i18n="aboutText">Ahmad Borj combines simple numerology-style calculations with zodiac date ranges to create an entertainment-oriented profile. It is inspired by traditional and cultural interpretations, designed as a moment to pause, reflect and have fun.</p><div class="disclaimer"><strong>✦ <span data-i18n="important">Important note</span></strong><span data-i18n="aboutDisclaimer">Ahmad Borj is for entertainment and traditional/cultural interpretation only. Results are not scientifically validated predictions.</span></div></div></div></section>
+
+    <section class="how section" id="how-it-works"><div class="container"><div class="section-heading"><p class="eyebrow">A SIMPLE JOURNEY</p><h2 data-i18n="howTitle">How It Works</h2></div><div class="steps"><article><b>01</b><span>✍</span><h3 data-i18n="step1">Enter your name.</h3><p data-i18n="step1Text">Use the name you would like to explore.</p></article><article><b>02</b><span>☽</span><h3 data-i18n="step2">Choose your birth date.</h3><p data-i18n="step2Text">Your date helps find your traditional Burj.</p></article><article><b>03</b><span>✧</span><h3 data-i18n="step3">The browser calculates.</h3><p data-i18n="step3Text">Predefined, deterministic formulas do the work locally.</p></article><article><b>04</b><span>♈</span><h3 data-i18n="step4">Meet your profile.</h3><p data-i18n="step4Text">Explore your traditional lucky associations.</p></article></div></div></section>
+
+    <section class="faq section"><div class="container faq-grid"><div class="section-heading left"><p class="eyebrow">GOOD TO KNOW</p><h2 data-i18n="faqTitle">Frequently Asked Questions</h2></div><div class="accordion"><details><summary data-i18n="faq1">What is a lucky number?</summary><p data-i18n="faq1a">It is a single digit generated from the predefined traditional calculation in this app.</p></details><details><summary data-i18n="faq2">How is the name number calculated?</summary><p data-i18n="faq2a">Letters are mapped to a repeating 1–9 cycle, added together, then reduced to one digit.</p></details><details><summary data-i18n="faq3">How is the Burj determined?</summary><p data-i18n="faq3a">Your Burj (zodiac sign) is determined by your date of birth and traditional date ranges.</p></details><details><summary data-i18n="faq4">Are these results scientifically proven?</summary><p data-i18n="faq4a">No. Numerology and astrology interpretations are traditional beliefs, not scientifically validated prediction methods.</p></details><details><summary data-i18n="faq5">Is my data uploaded anywhere?</summary><p data-i18n="faq5a">No. Calculations and optional recent profiles stay locally in your browser using LocalStorage.</p></details><details><summary data-i18n="faq6">Can I calculate another profile?</summary><p data-i18n="faq6a">Yes. Use “Calculate Again” or return to the calculator at any time.</p></details></div></div></section>
+  </main>
+
+  <footer class="footer"><div class="container footer-top"><a class="logo" href="#home">♈ Ahmad <b>Borj</b> 🔮</a><p data-i18n="footerTag">Traditional Astrology & Numerology Experience</p><nav aria-label="Footer navigation"><a href="#home" data-i18n="navHome">Home</a><a href="#calculate" data-i18n="navCalculate">Calculate</a><a href="#about" data-i18n="navAbout">About</a><a href="#how-it-works" data-i18n="navHow">How It Works</a><a href="#about" data-i18n="privacy">Privacy</a></nav></div><div class="container footer-bottom"><p data-i18n="footerDisclaimer">For entertainment and traditional/cultural interpretation only. Results are not scientifically validated predictions.</p><p>© 2026 Ahmad Borj. All rights reserved.</p></div></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
